@@ -19,7 +19,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@react-router/node": "^7.18.8",
+    "@react-router/node": "^8.5.5",
     "@react-router/serve": "^7.18.8",
     "drizzle-orm": "^0.45.4",
     "isbot": "^5.1.36",
