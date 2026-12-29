@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: clutchscale
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clutchscale
+      ADMIN_PASSWORD: ci-admin-password
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production Build
+        run: npm run build
+
+      - name: Smoke test (health, lead capture, admin)
+        run: |
+          PORT=3100 npm run start &
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health && break; sleep 1; done
+          curl -sf http://localhost:3100/api/health | grep -q '"database":"ready"'
+          curl -sf -X POST http://localhost:3100/api/leads -H 'Content-Type: application/json' \
+            -d '{"name":"CI Lead","email":"ci@example.com","message":"Smoke test lead"}' | grep -q '"ok":true'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/admin)" = "302"

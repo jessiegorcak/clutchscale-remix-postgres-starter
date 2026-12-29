@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --cs-bg: #050708;
+  --cs-surface: #0b1012;
+  --cs-border: #162024;
+  --cs-lime: #c8ff2e;
+  --cs-teal: #14f1c9;
+}
+
+html,
+body {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(200, 255, 46, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 5%, rgba(20, 241, 201, 0.08), transparent 45%),
+    var(--cs-bg);
+  color: #f4f7f6;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}

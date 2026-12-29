@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# Drizzle
+/drizzle/meta/_journal.json.bak
+*.tsbuildinfo
